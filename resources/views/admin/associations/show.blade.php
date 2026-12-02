@@ -1,32 +1,19 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', $association->name)
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.association.title')</h3>
-
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_view')
+<div class="stack" style="max-width:680px;">
+    <x-page-header :title="$association->name">
+        <div style="display:flex; gap:0.5rem;">
+            <a href="{{ route('admin.associations.edit', $association) }}" class="btn btn-primary">Edit</a>
+            <a href="{{ route('admin.associations.index') }}" class="btn btn-secondary">Back</a>
         </div>
+    </x-page-header>
 
-        <div class="panel-body table-responsive">
-            <div class="row">
-                <div class="col-md-6">
-                    <table class="table table-bordered table-striped">
-                        <tr>
-                            <th>@lang('quickadmin.association.fields.association-name')</th>
-                            <td field-key='association_name'>{{ $association->association_name }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.association.fields.association-short-description')</th>
-                            <td field-key='association_short_description'>{!! $association->association_short_description !!}</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <p>&nbsp;</p>
-
-            <a href="{{ route('admin.associations.index') }}" class="btn btn-default">@lang('quickadmin.qa_back_to_list')</a>
-        </div>
+    <div class="card stack-sm">
+        <p><strong>District:</strong> {{ $association->district ?: '—' }}</p>
+        <div class="prose">{!! $association->safeDescription() !!}</div>
     </div>
-@stop
+</div>
+@endsection

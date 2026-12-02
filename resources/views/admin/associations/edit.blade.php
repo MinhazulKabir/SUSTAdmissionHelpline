@@ -1,60 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Edit Association')
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.association.title')</h3>
-    
-    {!! Form::model($association, ['method' => 'PUT', 'route' => ['admin.associations.update', $association->id]]) !!}
+<div class="stack" style="max-width:680px;">
+    <x-page-header title="Edit Association">
+        <a href="{{ route('admin.associations.index') }}" class="btn btn-secondary">Back to List</a>
+    </x-page-header>
 
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_edit')
-        </div>
-
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('association_name', trans('quickadmin.association.fields.association-name').'*', ['class' => 'control-label']) !!}
-                    {!! Form::text('association_name', old('association_name'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('association_name'))
-                        <p class="help-block">
-                            {{ $errors->first('association_name') }}
-                        </p>
-                    @endif
-                </div>
+    <div class="card">
+        <form action="{{ route('admin.associations.update', $association) }}" method="POST" class="stack">
+            @csrf
+            @method('PUT')
+            @include('admin.associations._form', ['association' => $association])
+            <div>
+                <button type="submit" class="btn btn-primary">Update Association</button>
             </div>
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('association_short_description', trans('quickadmin.association.fields.association-short-description').'*', ['class' => 'control-label']) !!}
-                    {!! Form::textarea('association_short_description', old('association_short_description'), ['class' => 'form-control editor', 'placeholder' => '', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('association_short_description'))
-                        <p class="help-block">
-                            {{ $errors->first('association_short_description') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
-            
-        </div>
+        </form>
     </div>
-
-    {!! Form::submit(trans('quickadmin.qa_update'), ['class' => 'btn btn-danger']) !!}
-    {!! Form::close() !!}
-@stop
-
-@section('javascript')
-    @parent
-    <script src="//cdn.ckeditor.com/4.5.4/full/ckeditor.js"></script>
-    <script>
-        $('.editor').each(function () {
-                  CKEDITOR.replace($(this).attr('id'),{
-                    filebrowserImageBrowseUrl: '/laravel-filemanager?type=Images',
-                    filebrowserImageUploadUrl: '/laravel-filemanager/upload?type=Images&_token={{csrf_token()}}',
-                    filebrowserBrowseUrl: '/laravel-filemanager?type=Files',
-                    filebrowserUploadUrl: '/laravel-filemanager/upload?type=Files&_token={{csrf_token()}}'
-            });
-        });
-    </script>
-
-@stop
+</div>
+@endsection

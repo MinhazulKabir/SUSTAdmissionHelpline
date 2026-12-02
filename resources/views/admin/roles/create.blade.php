@@ -1,32 +1,21 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Add Role')
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.roles.title')</h3>
-    {!! Form::open(['method' => 'POST', 'route' => ['admin.roles.store']]) !!}
+<div class="stack" style="max-width:680px;">
+    <x-page-header title="Add Role">
+        <a href="{{ route('admin.roles.index') }}" class="btn btn-secondary">Back to List</a>
+    </x-page-header>
 
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_create')
-        </div>
-        
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('title', trans('quickadmin.roles.fields.title').'*', ['class' => 'control-label']) !!}
-                    {!! Form::text('title', old('title'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('title'))
-                        <p class="help-block">
-                            {{ $errors->first('title') }}
-                        </p>
-                    @endif
-                </div>
+    <div class="card">
+        <form action="{{ route('admin.roles.store') }}" method="POST" class="stack">
+            @csrf
+            @include('admin.roles._form')
+            <div>
+                <button type="submit" class="btn btn-primary">Save Role</button>
             </div>
-            
-        </div>
+        </form>
     </div>
-
-    {!! Form::submit(trans('quickadmin.qa_save'), ['class' => 'btn btn-danger']) !!}
-    {!! Form::close() !!}
-@stop
-
+</div>
+@endsection

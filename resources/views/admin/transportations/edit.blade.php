@@ -1,69 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Edit Transport Route')
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.transportation.title')</h3>
-    
-    {!! Form::model($transportation, ['method' => 'PUT', 'route' => ['admin.transportations.update', $transportation->id]]) !!}
+<div class="stack" style="max-width:680px;">
+    <x-page-header title="Edit Transport Route">
+        <a href="{{ route('admin.transportations.index') }}" class="btn btn-secondary">Back to List</a>
+    </x-page-header>
 
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_edit')
-        </div>
-
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('cost', trans('quickadmin.transportation.fields.cost').'', ['class' => 'control-label']) !!}
-                    {!! Form::text('cost', old('cost'), ['class' => 'form-control', 'placeholder' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('cost'))
-                        <p class="help-block">
-                            {{ $errors->first('cost') }}
-                        </p>
-                    @endif
-                </div>
+    <div class="card">
+        <form action="{{ route('admin.transportations.update', $transportation) }}" method="POST" class="stack">
+            @csrf
+            @method('PUT')
+            @include('admin.transportations._form', ['transportation' => $transportation])
+            <div>
+                <button type="submit" class="btn btn-primary">Update Route</button>
             </div>
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('source', trans('quickadmin.transportation.fields.source').'*', ['class' => 'control-label']) !!}
-                    {!! Form::text('source', old('source'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('source'))
-                        <p class="help-block">
-                            {{ $errors->first('source') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('middle_point', trans('quickadmin.transportation.fields.middle-point').'', ['class' => 'control-label']) !!}
-                    {!! Form::text('middle_point', old('middle_point'), ['class' => 'form-control', 'placeholder' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('middle_point'))
-                        <p class="help-block">
-                            {{ $errors->first('middle_point') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-xs-12 form-group">
-                    {!! Form::label('destination', trans('quickadmin.transportation.fields.destination').'*', ['class' => 'control-label']) !!}
-                    {!! Form::text('destination', old('destination'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('destination'))
-                        <p class="help-block">
-                            {{ $errors->first('destination') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
-            
-        </div>
+        </form>
     </div>
-
-    {!! Form::submit(trans('quickadmin.qa_update'), ['class' => 'btn btn-danger']) !!}
-    {!! Form::close() !!}
-@stop
-
+</div>
+@endsection

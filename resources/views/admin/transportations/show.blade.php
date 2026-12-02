@@ -1,40 +1,21 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Transport Route Details')
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.transportation.title')</h3>
-
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_view')
+<div class="stack" style="max-width:680px;">
+    <x-page-header title="Transport Route Details">
+        <div style="display:flex; gap:0.5rem;">
+            <a href="{{ route('admin.transportations.edit', $transportation) }}" class="btn btn-primary">Edit</a>
+            <a href="{{ route('admin.transportations.index') }}" class="btn btn-secondary">Back</a>
         </div>
+    </x-page-header>
 
-        <div class="panel-body table-responsive">
-            <div class="row">
-                <div class="col-md-6">
-                    <table class="table table-bordered table-striped">
-                        <tr>
-                            <th>@lang('quickadmin.transportation.fields.cost')</th>
-                            <td field-key='cost'>{{ $transportation->cost }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.transportation.fields.source')</th>
-                            <td field-key='source'>{{ $transportation->source }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.transportation.fields.middle-point')</th>
-                            <td field-key='middle_point'>{{ $transportation->middle_point }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.transportation.fields.destination')</th>
-                            <td field-key='destination'>{{ $transportation->destination }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <p>&nbsp;</p>
-
-            <a href="{{ route('admin.transportations.index') }}" class="btn btn-default">@lang('quickadmin.qa_back_to_list')</a>
-        </div>
+    <div class="card stack-sm">
+        <p><strong>Starting Point:</strong> {{ $transportation->source }}</p>
+        <p><strong>Via / Stops:</strong> {{ $transportation->middle_point ?: '—' }}</p>
+        <p><strong>Destination:</strong> {{ $transportation->destination }}</p>
+        <p><strong>Fare / Cost:</strong> <span class="badge">{{ $transportation->formattedCost() }}</span></p>
     </div>
-@stop
+</div>
+@endsection

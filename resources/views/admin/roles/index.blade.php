@@ -1,81 +1,50 @@
-@inject('request', 'Illuminate\Http\Request')
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Roles')
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.roles.title')</h3>
-    @can('role_create')
-    <p>
-        <a href="{{ route('admin.roles.create') }}" class="btn btn-success">@lang('quickadmin.qa_add_new')</a>
-        
-    </p>
-    @endcan
+<div class="stack">
+    <x-page-header title="Roles" subtitle="Manage access roles assigned to user accounts.">
+        <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">+ Add Role</a>
+    </x-page-header>
 
-    
-
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_list')
-        </div>
-
-        <div class="panel-body table-responsive">
-            <table class="table table-bordered table-striped {{ count($roles) > 0 ? 'datatable' : '' }} @can('role_delete') dt-select @endcan">
-                <thead>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Users</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($roles as $role)
                     <tr>
-                        @can('role_delete')
-                            <th style="text-align:center;"><input type="checkbox" id="select-all" /></th>
-                        @endcan
-
-                        <th>@lang('quickadmin.roles.fields.title')</th>
-                                                <th>&nbsp;</th>
-
+                        <td><strong>{{ $role->name }}</strong></td>
+                        <td><code>{{ $role->slug }}</code></td>
+                        <td><span class="badge badge-muted">{{ $role->users_count }}</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-sm btn-secondary">View</a>
+                                <a href="{{ route('admin.roles.edit', $role) }}" class="btn btn-sm btn-secondary">Edit</a>
+                                @if (! $role->isSystem())
+                                    <form action="{{ route('admin.roles.destroy', $role) }}" method="POST" data-confirm="Delete this role?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                
-                <tbody>
-                    @if (count($roles) > 0)
-                        @foreach ($roles as $role)
-                            <tr data-entry-id="{{ $role->id }}">
-                                @can('role_delete')
-                                    <td></td>
-                                @endcan
-
-                                <td field-key='title'>{{ $role->title }}</td>
-                                                                <td>
-                                    @can('role_view')
-                                    <a href="{{ route('admin.roles.show',[$role->id]) }}" class="btn btn-xs btn-primary">@lang('quickadmin.qa_view')</a>
-                                    @endcan
-                                    @can('role_edit')
-                                    <a href="{{ route('admin.roles.edit',[$role->id]) }}" class="btn btn-xs btn-info">@lang('quickadmin.qa_edit')</a>
-                                    @endcan
-                                    @can('role_delete')
-{!! Form::open(array(
-                                        'style' => 'display: inline-block;',
-                                        'method' => 'DELETE',
-                                        'onsubmit' => "return confirm('".trans("quickadmin.qa_are_you_sure")."');",
-                                        'route' => ['admin.roles.destroy', $role->id])) !!}
-                                    {!! Form::submit(trans('quickadmin.qa_delete'), array('class' => 'btn btn-xs btn-danger')) !!}
-                                    {!! Form::close() !!}
-                                    @endcan
-                                </td>
-
-                            </tr>
-                        @endforeach
-                    @else
-                        <tr>
-                            <td colspan="6">@lang('quickadmin.qa_no_entries_in_table')</td>
-                        </tr>
-                    @endif
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr><td colspan="4" class="empty-state">No roles found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-@stop
 
-@section('javascript') 
-    <script>
-        @can('role_delete')
-            window.route_mass_crud_entries_destroy = '{{ route('admin.roles.mass_destroy') }}';
-        @endcan
-
-    </script>
+    {{ $roles->links() }}
+</div>
 @endsection

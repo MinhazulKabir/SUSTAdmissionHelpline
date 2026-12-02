@@ -1,56 +1,88 @@
 <?php
-Route::get('/', ['uses' =>'AboutController@index', 'as' => 'about.index']);
-Route::get('/association', ['uses' =>'AssociaController@index', 'as' => 'association.index']);
-Route::get('/emergency-information', ['uses' =>'EmergencyInfoController@index', 'as' => 'emergency.index']);
-Route::get('/hotel-information', ['uses' =>'HotelInfoController@index', 'as' => 'hotelInfo.index']);
-Route::get('/restaurant-information', ['uses' =>'RestaurantInfoController@index', 'as' => 'restaurantInfo.index']);
-Route::get('/transportation', ['uses' =>'TransportController@index', 'as' => 'transport.index']);
-Route::get('/guide', ['uses' =>'AboutController@aboutApp', 'as' => 'about.abouapp']);
 
-// Authentication Routes...
-$this->get('login', 'Auth\LoginController@showLoginForm')->name('auth.login');
-$this->post('login', 'Auth\LoginController@login')->name('auth.login');
-$this->post('logout', 'Auth\LoginController@logout')->name('auth.logout');
+declare(strict_types=1);
 
-// Change Password Routes...
-$this->get('change_password', 'Auth\ChangePasswordController@showChangePasswordForm')->name('auth.change_password');
-$this->patch('change_password', 'Auth\ChangePasswordController@changePassword')->name('auth.change_password');
+use App\Http\Controllers\Admin\AssociationController as AdminAssociationController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EmergencyInfoController as AdminEmergencyInfoController;
+use App\Http\Controllers\Admin\HotelController as AdminHotelController;
+use App\Http\Controllers\Admin\RestaurantController as AdminRestaurantController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\TransportationController as AdminTransportationController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AssociationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\EmergencyController;
+use App\Http\Controllers\HotelController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\RestaurantController;
+use App\Http\Controllers\TransportationController;
+use Illuminate\Support\Facades\Route;
 
-// Password Reset Routes...
-$this->get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('auth.password.reset');
-$this->post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('auth.password.reset');
-$this->get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
-$this->post('password/reset', 'Auth\ResetPasswordController@reset')->name('auth.password.reset');
+// Public helpline routes
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/transportation', TransportationController::class)->name('transportation.index');
+Route::get('/association', AssociationController::class)->name('associations.index');
+Route::get('/hotel-information', HotelController::class)->name('hotels.index');
+Route::get('/restaurant-information', RestaurantController::class)->name('restaurants.index');
+Route::get('/emergency-information', EmergencyController::class)->name('emergency.index');
+Route::get('/guide', [PageController::class, 'guide'])->name('guide');
 
-Route::group(['middleware' => ['auth'], 'prefix' => 'admin', 'as' => 'admin.'], function () {
-    Route::get('/home', 'HomeController@index');
-    
-    Route::resource('roles', 'Admin\RolesController');
-    Route::post('roles_mass_destroy', ['uses' => 'Admin\RolesController@massDestroy', 'as' => 'roles.mass_destroy']);
-    Route::resource('users', 'Admin\UsersController');
-    Route::post('users_mass_destroy', ['uses' => 'Admin\UsersController@massDestroy', 'as' => 'users.mass_destroy']);
-    Route::resource('transportations', 'Admin\TransportationsController');
-    Route::post('transportations_mass_destroy', ['uses' => 'Admin\TransportationsController@massDestroy', 'as' => 'transportations.mass_destroy']);
-    Route::post('transportations_restore/{id}', ['uses' => 'Admin\TransportationsController@restore', 'as' => 'transportations.restore']);
-    Route::delete('transportations_perma_del/{id}', ['uses' => 'Admin\TransportationsController@perma_del', 'as' => 'transportations.perma_del']);
-    Route::resource('associations', 'Admin\AssociationsController');
-    Route::post('associations_mass_destroy', ['uses' => 'Admin\AssociationsController@massDestroy', 'as' => 'associations.mass_destroy']);
-    Route::post('associations_restore/{id}', ['uses' => 'Admin\AssociationsController@restore', 'as' => 'associations.restore']);
-    Route::delete('associations_perma_del/{id}', ['uses' => 'Admin\AssociationsController@perma_del', 'as' => 'associations.perma_del']);
-    Route::resource('hotel_informations', 'Admin\HotelInformationsController');
-    Route::post('hotel_informations_mass_destroy', ['uses' => 'Admin\HotelInformationsController@massDestroy', 'as' => 'hotel_informations.mass_destroy']);
-    Route::post('hotel_informations_restore/{id}', ['uses' => 'Admin\HotelInformationsController@restore', 'as' => 'hotel_informations.restore']);
-    Route::delete('hotel_informations_perma_del/{id}', ['uses' => 'Admin\HotelInformationsController@perma_del', 'as' => 'hotel_informations.perma_del']);
-    Route::resource('restaurant_infomations', 'Admin\RestaurantInfomationsController');
-    Route::post('restaurant_infomations_mass_destroy', ['uses' => 'Admin\RestaurantInfomationsController@massDestroy', 'as' => 'restaurant_infomations.mass_destroy']);
-    Route::post('restaurant_infomations_restore/{id}', ['uses' => 'Admin\RestaurantInfomationsController@restore', 'as' => 'restaurant_infomations.restore']);
-    Route::delete('restaurant_infomations_perma_del/{id}', ['uses' => 'Admin\RestaurantInfomationsController@perma_del', 'as' => 'restaurant_infomations.perma_del']);
-    Route::resource('emergency_informations', 'Admin\EmergencyInformationsController');
-    Route::post('emergency_informations_mass_destroy', ['uses' => 'Admin\EmergencyInformationsController@massDestroy', 'as' => 'emergency_informations.mass_destroy']);
-    Route::post('emergency_informations_restore/{id}', ['uses' => 'Admin\EmergencyInformationsController@restore', 'as' => 'emergency_informations.restore']);
-    Route::delete('emergency_informations_perma_del/{id}', ['uses' => 'Admin\EmergencyInformationsController@perma_del', 'as' => 'emergency_informations.perma_del']);
+// Authentication routes
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
-
-
- 
+    Route::get('/forgot-password', [PasswordResetController::class, 'createLinkRequest'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'storeLinkRequest'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'createReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'storeReset'])->name('password.update');
 });
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/change-password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::patch('/change-password', [PasswordController::class, 'update'])->name('password.change');
+});
+
+// Admin panel routes
+Route::middleware(['auth', 'can:admin'])
+    ->prefix('admin')
+    ->as('admin.')
+    ->group(function (): void {
+        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::redirect('/home', '/admin')->name('home');
+
+        Route::resources([
+            'roles' => AdminRoleController::class,
+            'users' => AdminUserController::class,
+            'transportations' => AdminTransportationController::class,
+            'associations' => AdminAssociationController::class,
+            'hotels' => AdminHotelController::class,
+            'restaurants' => AdminRestaurantController::class,
+            'emergency-infos' => AdminEmergencyInfoController::class,
+        ]);
+
+        $softDeletable = [
+            'transportations' => [AdminTransportationController::class, 'transportation'],
+            'associations' => [AdminAssociationController::class, 'association'],
+            'hotels' => [AdminHotelController::class, 'hotel'],
+            'restaurants' => [AdminRestaurantController::class, 'restaurant'],
+            'emergency-infos' => [AdminEmergencyInfoController::class, 'emergency_info'],
+        ];
+
+        foreach ($softDeletable as $prefix => [$controller, $param]) {
+            Route::post("{$prefix}/bulk-destroy", [$controller, 'bulkDestroy'])
+                ->name("{$prefix}.bulk-destroy");
+
+            Route::post("{$prefix}/{{$param}}/restore", [$controller, 'restore'])
+                ->withTrashed()
+                ->name("{$prefix}.restore");
+
+            Route::delete("{$prefix}/{{$param}}/force-delete", [$controller, 'forceDelete'])
+                ->withTrashed()
+                ->name("{$prefix}.force-delete");
+        }
+    });

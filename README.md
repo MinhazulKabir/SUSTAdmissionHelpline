@@ -1,110 +1,160 @@
 # SUST Admission Helpline
-A Simple Laravel(5.5) web application that help students during University admission time
 
-#	How to host the project.
+A modern **Laravel 13** and **PHP 8.3+** web application built to assist undergraduate admission candidates and guardians visiting **Shahjalal University of Science and Technology (SUST), Sylhet**.
 
-•	 Install the xamp from these link:   https://www.apachefriends.org/download.html
+It provides campus information, Sylhet-to-SUST transportation routes and fares, district student associations, nearby hotels and restaurants, emergency contacts, and a role-protected admin panel for managing helpline data.
 
-•	Start Apache and MySql
+---
 
-•	Install composer from these link: https://getcomposer.org/download/
+## Features
 
-•	Set-up composer path.
+### Public Portal
+- **Campus Overview (`/`)**: Bilingual overview of SUST, schools & departments, residential halls, Vice-Chancellors, official portal links, and live helpline statistics.
+- **Transportation & Route Map (`/transportation`)**: Filter routes by starting point, destination, or keyword; view intermediate stops and estimated BDT fares; preview routes on an interactive Leaflet + OpenStreetMap view centered on SUST Kumargaon (`24.9172, 91.8319`), use browser GPS location, or open turn-by-turn directions in Google Maps. No paid map API key is required.
+- **District Associations (`/association`)**: Searchable, paginated directory of SUST district student associations (`?q=` and legacy `?search_association=` supported, query strings preserved across pages).
+- **Hotels (`/hotel-information`)**: Searchable Sylhet hotel listings with addresses, click-to-call `tel:` numbers, and descriptions.
+- **Restaurants (`/restaurant-information`)**: Searchable dining listings around Sylhet city and SUST campus.
+- **Emergency Info & Tips (`/emergency-information`)**: Quick-dial emergency pills (`999`, `16263`, `01320-069998`, `333`), police/medical helplines, and admission-day travel & weather guidance.
+- **User Guide (`/guide`)**: Clear Bengali and English walkthrough of every section.
 
-•	Open cmd terminal
+### Admin Panel (`/admin`)
+- **Authorization & Security**: Protected by `auth` and `can:admin` gate (`User::isAdmin()`), rate-limited login (`5` attempts per email + IP), session regeneration on login, and `App\Support\HtmlSanitizer` allowlist sanitization to prevent XSS.
+- **Content Management**: Full CRUD + search + soft-delete Trash / Restore / Permanent Delete / Bulk Trash across:
+  - Transport Routes (`admin.transportations.*`)
+  - District Associations (`admin.associations.*`)
+  - Hotels (`admin.hotels.*`)
+  - Restaurants (`admin.restaurants.*`)
+  - Emergency Information (`admin.emergency-infos.*`)
+- **User & Role Management**: Admin CRUD for users (`admin.users.*`) and roles (`admin.roles.*`) with guards preventing self-deletion, self-demotion, deleting the last administrator, or deleting built-in system roles (`admin`, `member`).
+- **Account Security**: Authenticated password change (`/change-password`) and password reset flow (`/forgot-password`).
 
-1.. git clone  https://github.com/MinhazulKabir/sustAdmissionHelpline.git  projectname
+---
 
-Or
+## Tech Stack
 
-Download project as a zipped file.
+- **PHP**: `^8.3` (strict types, backed enums, typed properties, Laravel 13 model attributes)
+- **Framework**: Laravel `^13.17`
+- **Database**: SQLite (zero-config local default), MySQL / MariaDB, or PostgreSQL
+- **Frontend**: Server-rendered Blade layouts & components (`resources/views/components/`), custom CSS design system (`public/css/app.css`), zero-build vanilla JS (`public/js/app.js`), and Leaflet/OpenStreetMap
+- **Testing & Linting**: PHPUnit `^12.5` & Laravel Pint `^1.27`
 
-2.. cd projectname
+---
 
-03.. composer install
+## Quick Start
 
-04.. php artisan key:generate
+### Prerequisites
+- PHP **8.3+** with `pdo_sqlite` (or `pdo_mysql` / `pdo_pgsql`), `mbstring`, `openssl`, `tokenizer`, `xml`, `dom`, and `ctype`
+- [Composer](https://getcomposer.org/)
 
-05.. copy .env.example .env
+### Installation
 
-•	Open a tab from the browser and go to http://localhost/phpmyadmin link to create a database.
+1. **Clone the repository and install dependencies**
+   ```bash
+   git clone https://github.com/MinhazulKabir/sustAdmissionHelpline.git
+   cd sustAdmissionHelpline
+   composer install
+   ```
 
-•	if you use MySQL in .env file :
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-01..set DB_DATABASE name
+3. **Create the database and run migrations + seeders**
 
-02..set DB_USERNAME name 
+   - **Option A: SQLite (default — fastest local setup)**
+     ```bash
+     touch database/database.sqlite
+     php artisan migrate --seed
+     ```
+   - **Option B: MySQL / MariaDB**
+     Update `.env` (`DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), then run:
+     ```bash
+     php artisan migrate --seed
+     ```
 
-03..set DB_PASSWORD
+4. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
+   Open [http://localhost:8000](http://localhost:8000).
 
-•	You find a database name sustAdmissionHelpline.sql. You my import database.
+---
 
-•	If you don’t import Database. Then, open cmd terminal 
+## Default Admin Credentials
 
-01..php artisan migrate –seed
+Seeded by `Database\Seeders\UserSeeder`:
 
-02..php artisan serve
+- **Login URL**: `http://localhost:8000/login`
+- **Email**: `admin@admin.com`
+- **Password**: `password`
 
-•	Then go to browser and open a tab with the url http://localhost:8000 . The project will be run.
+> Change the default password immediately via `/change-password` before deploying to any public environment.
 
-•	To visit the admin panel, visit http://localhost:8000/login
+### Optional Configuration
 
-•	For admin:
+- `GOOGLE_MAPS_API_KEY`: Optional Google Maps JS API key in `.env` (`config/services.php`). The built-in Leaflet + OpenStreetMap route map and Google Maps direction links work without any API key.
+- Health check endpoint: `GET /up`
 
-Email: admin@admin.com
+---
 
-Passoword: password
+## Testing & Code Style
 
-•	N.B., If project do not run the do the following things. 
+Run the automated unit and feature test suite (uses in-memory SQLite configured in `phpunit.xml`):
 
-•	Clear the cache with the following command by opening the command prompt under the SCDN folder. 
+```bash
+php artisan test
+# or
+composer test
+```
 
-01..php artisan config:cache
+Check or fix code formatting with Laravel Pint:
 
-02..php artisan config: clear
+```bash
+composer lint    # check formatting
+composer format  # auto-fix formatting
+```
 
-Then run the project again by “php artisan serve” command. 
+---
 
-•	If the 8000 port does not work then change it. 
+## Project Structure
 
-Then run the project again by “php artisan serve” command.
+```text
+app/
+├── Enums/UserRole.php                  # Backed enum for system roles (admin, member)
+├── Http/
+│   ├── Controllers/
+│   │   ├── Admin/                      # Admin CRUD controllers + HandlesSoftDeletes trait
+│   │   ├── Auth/                       # Login, password change, and password reset controllers
+│   │   └── *Controller.php             # Public helpline controllers
+│   └── Requests/                       # Validated FormRequests for Auth and Admin
+├── Models/                             # Eloquent models with Laravel 13 #[Fillable], #[Scope], #[Table]
+├── Providers/AppServiceProvider.php    # Strict Eloquent mode, pagination view, admin Gate
+└── Support/HtmlSanitizer.php           # DOMDocument allowlist sanitizer for safe rich text
+database/
+├── factories/                          # Model factories for testing and seeding
+├── migrations/                         # Clean schema migrations (users/roles, cache/jobs, helpline)
+└── seeders/                            # Idempotent RoleSeeder, UserSeeder, HelplineSeeder
+public/
+├── css/app.css                         # Custom responsive CSS design system
+├── js/app.js                           # Vanilla JS interactions & Leaflet route map
+└── favicon.svg
+resources/views/
+├── admin/                              # Admin dashboard & CRUD views + shared partials
+├── auth/                               # Sign-in and password management views
+├── components/                         # Reusable Blade components (alert, form-field, search-bar, etc.)
+├── layouts/                            # Public, Admin, and Auth layouts
+└── pages/                              # Public pages (home, transportations, associations, etc.)
+tests/
+├── Feature/                            # Public pages, auth/RBAC, and Admin CRUD tests
+└── Unit/                               # HtmlSanitizer and Transportation model tests
+```
 
+---
 
-# Developer Document:
+## Credits & License
 
-	Using Software and framework: 
-
-	Laravel  5.5 (PHP frame work), Mysql (Database) , HTML5 , JvaScript, CSS , Botstrap 3.3, Xamp , Apache, Composer, Adminlte,
-
-	You can modify admin email and password in yourProjectFolder\database\seeds\UserSeed.php
-
-	I am using laravel 5.5 you can update that if possible.
-
-	If you fail any problem, simply contact with me: kabir110409@acc.edu.bd 
-
-	You can update home page manually, because this is a static page
-
-	You can  update home/guideline for user page page manually, because this is a static page
-
-	You can modify background  in yourProjectFolder\database\public\css\ shop-homepage.css
-
-
-
-
-# User Document
-
-Transport: Select your starting point and ending point. Hit enter button. Then, you will find the route in google map.
-
-Association: You can find your expected association. If you don’t find , then you can type your district name on the upper right side. Then If you don’t find, simply contact with me: kabir110409@acc.edu.bd 
-
-Hotel: You can find your expected association. If you don’t find , then you can type your expected name on the upper right side. Then If you don’t find , simply contact with me: kabir110409@acc.edu.bd 
-
-Restaurant: You can find your expected association. If you don’t find , then you can type your expected name on the upper right side. Then If you don’t find , simply contact with me: kabir110409@acc.edu.bd 
-
-
-
-
-
-# License:
-
-This App is not for only SUST you may use it in your education institution. Please use and re-use however you want.
+- **Author**: Minhazul Kabir
+- **Supervisor**: Md. Mahadi Hasan Nahid, Department of Computer Science and Engineering (CSE), Shahjalal University of Science and Technology (SUST), Sylhet - 3114
+- **License**: Open-source under the [MIT License](https://opensource.org/licenses/MIT). Adaptable for any university or educational institution.

@@ -1,36 +1,20 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', $user->name)
 
 @section('content')
-    <h3 class="page-title">@lang('quickadmin.users.title')</h3>
-
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            @lang('quickadmin.qa_view')
+<div class="stack" style="max-width:680px;">
+    <x-page-header :title="$user->name">
+        <div style="display:flex; gap:0.5rem;">
+            <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-primary">Edit</a>
+            <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">Back</a>
         </div>
+    </x-page-header>
 
-        <div class="panel-body table-responsive">
-            <div class="row">
-                <div class="col-md-6">
-                    <table class="table table-bordered table-striped">
-                        <tr>
-                            <th>@lang('quickadmin.users.fields.name')</th>
-                            <td field-key='name'>{{ $user->name }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.users.fields.email')</th>
-                            <td field-key='email'>{{ $user->email }}</td>
-                        </tr>
-                        <tr>
-                            <th>@lang('quickadmin.users.fields.role')</th>
-                            <td field-key='role'>{{ $user->role->title or '' }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <p>&nbsp;</p>
-
-            <a href="{{ route('admin.users.index') }}" class="btn btn-default">@lang('quickadmin.qa_back_to_list')</a>
-        </div>
+    <div class="card stack-sm">
+        <p><strong>Email:</strong> {{ $user->email }}</p>
+        <p><strong>Role:</strong> <span class="badge">{{ $user->role?->name ?? 'Unassigned' }}</span></p>
+        <p><strong>Created:</strong> {{ $user->created_at?->format('d M Y, h:i A') }}</p>
     </div>
-@stop
+</div>
+@endsection
